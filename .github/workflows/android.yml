@@ -17,16 +17,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
       - name: Install pinned SDK packages
         run: JAVA_HOME="$JAVA_HOME_21_X64" "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - name: Set up Gradle and validate Wrapper
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - name: Test release guards without secrets
         run: python3 -m unittest discover -s tools/tests -v
       - name: Validate workflow YAML and expressions
@@ -34,7 +36,7 @@ jobs:
       - name: Build and lint debug app
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: memonow-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -42,7 +44,7 @@ jobs:
           retention-days: 1
       - name: Upload lint report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-report-${{ github.run_number }}
           path: app/build/reports/lint-results-debug.html
@@ -50,7 +52,7 @@ jobs:
           retention-days: 1
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-tests-${{ github.run_number }}
           path: app/build/reports/tests/testDebugUnitTest/
@@ -67,14 +69,16 @@ jobs:
       matrix:
         api: [26, 36]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Set up JDK 21 for SDK tools and Gradle
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
       - name: Set up Gradle and validate Wrapper
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - name: Install pinned SDK packages
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
       - name: Enable KVM for the isolated emulator
@@ -112,7 +116,7 @@ jobs:
           PY
       - name: Upload Android runtime test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: signature-runtime-api-${{ matrix.api }}-${{ github.run_number }}
           path: |
